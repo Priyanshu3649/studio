@@ -125,7 +125,7 @@ export default function OpportunitiesPage() {
                                         <SelectItem value="saved">Saved</SelectItem>
                                         <SelectItem value="applied">Applied</SelectItem>
                                         <SelectItem value="under-review">Under Review</SelectItem>
-                                        <SelectItem value="offered">Offered</Icon>
+                                        <SelectItem value="offered">Offered</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -171,4 +171,3 @@ export default function OpportunitiesPage() {
     </AppShell>
   );
 }
-
