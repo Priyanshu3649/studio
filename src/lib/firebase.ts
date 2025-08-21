@@ -10,7 +10,7 @@ const firebaseConfig = {
   apiKey: 'AIzaSyC4lCNkoC5eQBE8FQaEzQbO8iLjiyCD5yU',
   authDomain: 'focusflow-lcqv8.firebaseapp.com',
   projectId: 'focusflow-lcqv8',
-  storageBucket: 'focusflow-lcqv8.appspot.com',
+  storageBucket: 'focusflow-lcqv8.firebasestorage.app',
   messagingSenderId: '673367386172',
   appId: '1:673367386172:web:d57797ab3a16dc8570fb39',
 };
