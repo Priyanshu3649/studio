@@ -40,12 +40,12 @@ const menuItems = [
     icon: BotMessageSquare,
   },
   {
-    href: '#',
+    href: '/study-rooms',
     label: 'Study Rooms',
     icon: Users,
   },
   {
-    href: '#',
+    href: '/parental-dashboard',
     label: 'Parental Dashboard',
     icon: BarChart,
   },
