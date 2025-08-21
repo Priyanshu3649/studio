@@ -24,20 +24,20 @@ const stats = [
 
 export function GamificationStats() {
   return (
-    <Card className="lg:col-span-3">
+    <Card>
       <CardHeader>
         <CardTitle>Your Progress</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="flex flex-wrap gap-4">
           {stats.map(({ name, value, Icon, color }) => (
-            <Card key={name} className="flex flex-row items-center p-4">
+            <Card key={name} className="flex flex-1 flex-row items-center p-4 min-w-[180px]">
               <div
                 className={`mr-4 rounded-lg bg-primary/10 p-3 ${color}`}
               >
                 <Icon className="h-6 w-6" />
               </div>
-              <div className="flex flex-col">
+              <div>
                 <p className="text-sm text-muted-foreground">{name}</p>
                 <p className="text-2xl font-bold">{value}</p>
               </div>
