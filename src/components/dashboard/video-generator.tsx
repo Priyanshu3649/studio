@@ -58,13 +58,13 @@ export function VideoGenerator() {
       <CardHeader>
         <CardTitle>AI Video Generator</CardTitle>
         <CardDescription>
-          Create a short video from a text prompt.
+          Create a short animated video from a text prompt.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
           <Input
-            placeholder="e.g., A majestic dragon soaring over a forest"
+            placeholder="e.g., Teach me calculus in 30 seconds"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             disabled={loading}

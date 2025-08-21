@@ -40,8 +40,9 @@ async function downloadVideo(video: MediaPart): Promise<string> {
     ) {
       throw new Error('Failed to fetch video');
     }
-    const buffer = await videoDownloadResponse.buffer();
-    return `data:video/mp4;base64,${buffer.toString('base64')}`;
+    const buffer = await videoDownloadResponse.arrayBuffer();
+    const base64 = Buffer.from(buffer).toString('base64');
+    return `data:video/mp4;base64,${base64}`;
 }
 
 const generateAiVideoFlow = ai.defineFlow(
@@ -51,9 +52,12 @@ const generateAiVideoFlow = ai.defineFlow(
     outputSchema: GenerateAiVideoOutputSchema,
   },
   async ({ prompt }) => {
+    // Modify the prompt to request an animated educational video
+    const animatedPrompt = `An animated educational video explaining: ${prompt}`;
+
     let { operation } = await ai.generate({
         model: googleAI.model('veo-2.0-generate-001'),
-        prompt: prompt,
+        prompt: animatedPrompt,
         config: {
           durationSeconds: 5,
           aspectRatio: '16:9',
