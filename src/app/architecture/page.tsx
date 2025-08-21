@@ -26,8 +26,8 @@ graph TD
     end
 
     subgraph "Backend Services"
-        E[Google AI Platform <br/>(Gemini & Veo)]
-        F[Firebase Services <br/>(Auth, Firestore, etc.)]
+        E["Google AI Platform <br/>(Gemini & Veo)"]
+        F["Firebase Services <br/>(Auth, Firestore, etc.)"]
     end
 
     A -- Interacts with --> B
@@ -44,7 +44,6 @@ graph TD
     E -- Returns AI Models' Output --> D
 
     subgraph "Frontend Components & Pages"
-        
         B1[Dashboard]
         B2[Focus Session Page]
         B3[Onboarding & Assessment]
@@ -53,7 +52,6 @@ graph TD
     end
 
     subgraph "Genkit AI Flow Examples"
-        
         D1[generateAiVideo]
         D2[detectUserAttention]
         D3[determineLearningStyle]
@@ -83,6 +81,7 @@ export default function ArchitecturePage() {
             },
         });
         if (mermaidRef.current) {
+            mermaidRef.current.innerHTML = mermaidChart;
             mermaid.run({
                 nodes: [mermaidRef.current]
             });
@@ -103,7 +102,6 @@ export default function ArchitecturePage() {
             </CardHeader>
             <CardContent>
                 <div ref={mermaidRef} className="mermaid w-full flex justify-center">
-                    {mermaidChart}
                 </div>
             </CardContent>
           </Card>
