@@ -21,6 +21,7 @@ import {
   BarChart,
   Settings,
   Briefcase,
+  Network,
 } from 'lucide-react';
 import { Logo } from './logo';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
@@ -59,6 +60,11 @@ const menuItems = [
     href: '/settings',
     label: 'Settings',
     icon: Settings,
+  },
+  {
+    href: '/architecture',
+    label: 'Architecture',
+    icon: Network,
   },
 ];
 
