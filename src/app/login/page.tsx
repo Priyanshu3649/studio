@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  updateProfile,
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
@@ -23,26 +24,51 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Logo } from '@/components/logo';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Terminal } from 'lucide-react';
+import { Terminal, ChevronRight } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Slider } from '@/components/ui/slider';
+import { Textarea } from '@/components/ui/textarea';
 
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [name, setName] = useState('');
+  // Common state
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+
+  // Sign up state
+  const [name, setName] = useState('');
+  const [age, setAge] = useState('');
+  const [educationLevel, setEducationLevel] = useState('');
+  const [course, setCourse] = useState('');
+  const [prevScores, setPrevScores] = useState('');
+  const [confidence, setConfidence] = useState([50]);
+  const [studyTime, setStudyTime] = useState('');
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     try {
-      await createUserWithEmailAndPassword(auth, email, password);
-      // You can also update the user's profile with the name here if you want
-      // await updateProfile(auth.currentUser, { displayName: name });
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+      await updateProfile(userCredential.user, { displayName: name });
+      
+      // Here you would typically save the additional user data to Firestore
+      // For now, we'll just toast a success message and redirect
+      
       toast({
         title: 'Account Created',
-        description: 'You have been successfully signed up!',
+        description: "You're all set! Welcome to FocusFlow.",
       });
       router.push('/');
     } catch (err: any) {
@@ -66,15 +92,15 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background">
-      <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[400px]">
         <div className="flex flex-col space-y-2 text-center">
           <div className="flex items-center justify-center gap-2 mb-4">
             <Logo />
             <h1 className="text-2xl font-semibold tracking-tight">FocusFlow</h1>
           </div>
           <p className="text-sm text-muted-foreground">
-            Enter your credentials to access your account
+            Your personalized journey to academic excellence starts here.
           </p>
         </div>
         <Tabs defaultValue="login" className="w-full">
@@ -126,48 +152,132 @@ export default function LoginPage() {
             <form onSubmit={handleSignUp}>
               <Card>
                 <CardHeader>
-                  <CardTitle>Sign Up</CardTitle>
+                  <CardTitle>Create Your Profile</CardTitle>
                   <CardDescription>
-                    Create an account to get started.
+                    Tell us a bit about yourself to personalize your experience.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="signup-name">Name</Label>
-                    <Input
-                      id="signup-name"
-                      type="text"
-                      placeholder="John Doe"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      required
-                    />
+                <CardContent className="space-y-6">
+                  {/* Basic Info */}
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="signup-name">Full Name</Label>
+                      <Input
+                        id="signup-name"
+                        type="text"
+                        placeholder="John Doe"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        required
+                      />
+                    </div>
+                     <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="signup-email">Email</Label>
+                          <Input
+                            id="signup-email"
+                            type="email"
+                            placeholder="m@example.com"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
+                          />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="signup-password">Password</Label>
+                            <Input
+                                id="signup-password"
+                                type="password"
+                                placeholder="••••••••"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                            />
+                        </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="signup-age">Age</Label>
+                      <Input
+                        id="signup-age"
+                        type="number"
+                        placeholder="18"
+                        value={age}
+                        onChange={(e) => setAge(e.target.value)}
+                        required
+                      />
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="signup-email">Email</Label>
-                    <Input
-                      id="signup-email"
-                      type="email"
-                      placeholder="m@example.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                    />
+
+                  {/* Education Details */}
+                  <div className="space-y-4">
+                     <div className="space-y-2">
+                        <Label htmlFor="educationLevel">Current Education Level</Label>
+                        <Select onValueChange={setEducationLevel} value={educationLevel}>
+                            <SelectTrigger id="educationLevel">
+                                <SelectValue placeholder="Select your education level" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="nursery">Pre-school/Nursery</SelectItem>
+                                <SelectItem value="k-12">K-12 (Primary/Secondary)</SelectItem>
+                                <SelectItem value="ug">Undergraduate (UG)</SelectItem>
+                                <SelectItem value="pg">Postgraduate (PG)</SelectItem>
+                                <SelectItem value="phd">Doctorate (PhD)</SelectItem>
+                                <SelectItem value="other">Other</SelectItem>
+                            </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="course">Class / Course Name</Label>
+                        <Input
+                          id="course"
+                          placeholder="e.g., Class 10, B.Sc. Physics, etc."
+                          value={course}
+                          onChange={(e) => setCourse(e.target.value)}
+                          required
+                        />
+                      </div>
+                       <div className="space-y-2">
+                        <Label htmlFor="prevScores">Previous Year's Grades/Scores</Label>
+                        <Textarea
+                          id="prevScores"
+                          placeholder="e.g., Math: A, Science: 85%, etc. (optional)"
+                          value={prevScores}
+                          onChange={(e) => setPrevScores(e.target.value)}
+                        />
+                      </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="signup-password">Password</Label>
-                    <Input
-                      id="signup-password"
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                    />
-                  </div>
+
+                   {/* Self Assessment */}
+                   <div className="space-y-4">
+                      <div className="space-y-2">
+                        <Label>How confident are you about your previous knowledge?</Label>
+                        <div className="flex justify-between text-xs text-muted-foreground">
+                            <span>Not Confident</span>
+                            <span>Very Confident</span>
+                        </div>
+                        <Slider
+                            value={[confidence]}
+                            onValueChange={(value) => setConfidence(value)}
+                            max={100}
+                            step={1}
+                        />
+                      </div>
+                       <div className="space-y-2">
+                        <Label htmlFor="studyTime">How much time do you usually study per week?</Label>
+                        <Input
+                          id="studyTime"
+                          placeholder="e.g., 10 hours"
+                          value={studyTime}
+                          onChange={(e) => setStudyTime(e.target.value)}
+                          required
+                        />
+                      </div>
+                   </div>
+
                 </CardContent>
                 <CardFooter>
                   <Button type="submit" className="w-full">
-                    Sign Up
+                    Create My Account <ChevronRight className="ml-2 h-4 w-4" />
                   </Button>
                 </CardFooter>
               </Card>
@@ -175,7 +285,7 @@ export default function LoginPage() {
           </TabsContent>
         </Tabs>
         {error && (
-          <Alert variant="destructive">
+          <Alert variant="destructive" className="mt-4">
             <Terminal className="h-4 w-4" />
             <AlertTitle>Authentication Error</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
