@@ -1,3 +1,4 @@
+
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -22,6 +23,9 @@ import {
 } from 'lucide-react';
 import { Logo } from './logo';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { useEffect, useState } from 'react';
 
 const menuItems = [
   {
@@ -45,7 +49,7 @@ const menuItems = [
     icon: BarChart,
   },
   {
-    href: '#',
+    href: '/settings',
     label: 'Settings',
     icon: Settings,
   },
@@ -53,6 +57,18 @@ const menuItems = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
+
+
+  const displayName = user?.displayName || 'Student';
+  const fallback = displayName.charAt(0).toUpperCase();
 
   return (
     <SidebarProvider>
@@ -83,20 +99,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </SidebarMenu>
           </SidebarContent>
           <SidebarFooter>
-            <div className="flex items-center gap-2 p-2">
-              <Avatar className="h-10 w-10">
-                <AvatarImage
-                  src="https://placehold.co/100x100.png"
-                  alt="@student"
-                  data-ai-hint="student avatar"
-                />
-                <AvatarFallback>AV</AvatarFallback>
-              </Avatar>
-              <div className="group-data-[collapsible=icon]:hidden">
-                <p className="font-semibold">Alex Vause</p>
-                <p className="text-xs text-muted-foreground">Student</p>
-              </div>
-            </div>
+             <Link href="/settings" className="w-full">
+                <div className="flex items-center gap-2 p-2 w-full">
+                <Avatar className="h-10 w-10">
+                    <AvatarImage
+                    src={user?.photoURL || "https://placehold.co/100x100.png"}
+                    alt="@student"
+                    data-ai-hint="student avatar"
+                    />
+                    <AvatarFallback>{fallback}</AvatarFallback>
+                </Avatar>
+                <div className="group-data-[collapsible=icon]:hidden">
+                    <p className="font-semibold">{displayName}</p>
+                    <p className="text-xs text-muted-foreground">Student</p>
+                </div>
+                </div>
+            </Link>
           </SidebarFooter>
         </Sidebar>
         <SidebarInset>
