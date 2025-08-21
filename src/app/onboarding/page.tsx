@@ -47,28 +47,39 @@ export default function OnboardingPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Here, you would typically save this data to your database (e.g., Firestore)
-    // associated with the currently logged-in user.
-    console.log({
-        age,
-        educationLevel,
-        course,
-        prevScores,
-        confidence: confidence[0],
-        studyTime,
-        learningStyle,
-        studyEnvironment,
-        learningGoal,
-        subjects,
-        hobbies,
-    });
+    // In a real app, you'd save this to a database (e.g., Firestore)
+    // For now, we'll pass it to the next page via local storage
+    // as a simple way to transfer data client-side.
+    try {
+        const onboardingData = {
+            age,
+            educationLevel,
+            course,
+            prevScores,
+            confidence: confidence[0],
+            studyTime,
+            learningStyle,
+            studyEnvironment,
+            learningGoal,
+            subjects,
+            hobbies,
+        };
+        localStorage.setItem('onboardingData', JSON.stringify(onboardingData));
 
-    toast({
-        title: "Profile Complete!",
-        description: "Your personalized dashboard is ready.",
-    });
+        toast({
+            title: "Profile Complete!",
+            description: "Now for a quick assessment to personalize your learning style.",
+        });
 
-    router.push('/');
+        router.push('/assessment');
+    } catch (error) {
+        toast({
+            title: "Something went wrong",
+            description: "Could not save your profile. Please try again.",
+            variant: "destructive",
+        });
+        console.error(error);
+    }
   };
 
 
@@ -176,7 +187,7 @@ export default function OnboardingPage() {
                             <Select onValueChange={setStudyEnvironment} value={studyEnvironment}>
                             <SelectTrigger id="studyEnvironment">
                                 <SelectValue placeholder="Select an environment" />
-                            </SelectTrigger>
+                            </Trigger>
                             <SelectContent>
                                 <SelectItem value="quiet">A quiet place</SelectItem>
                                 <SelectItem value="music">With background music</SelectItem>
@@ -249,7 +260,7 @@ export default function OnboardingPage() {
             </CardContent>
             <CardFooter>
                 <Button type="submit" className="w-full">
-                Let's Get Started <ChevronRight className="ml-2 h-4 w-4" />
+                Continue to Assessment <ChevronRight className="ml-2 h-4 w-4" />
                 </Button>
             </CardFooter>
             </Card>
