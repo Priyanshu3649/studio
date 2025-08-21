@@ -9,3 +9,4 @@ import '@/ai/flows/ai-chatbot.ts';
 import '@/ai/flows/offline-note-summarization.ts';
 import '@/ai/flows/ai-video-generation.ts';
 import '@/ai/flows/psychological-assessment.ts';
+import '@/ai/flows/attention-detection.ts';

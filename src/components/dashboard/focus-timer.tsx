@@ -13,6 +13,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 import {
   Play,
   Pause,
@@ -20,24 +21,37 @@ import {
   Coffee,
   BrainCircuit,
   Loader2,
+  Eye,
+  Zap,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { generateMicrobreakEncouragement } from '@/ai/flows/micro-break-ai-coach';
 import { calculateAiFocusScore } from '@/ai/flows/ai-focus-score';
+import { detectUserAttention } from '@/ai/flows/attention-detection';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { cn } from '@/lib/utils';
 
 type TimerState = 'idle' | 'focusing' | 'break';
 
 const FOCUS_DURATION = 25 * 60;
 const BREAK_DURATION = 5 * 60;
+const ATTENTION_CHECK_INTERVAL = 10000; // 10 seconds
 
 export function FocusTimer() {
   const { toast } = useToast();
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const attentionIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [time, setTime] = useState(FOCUS_DURATION);
   const [timerState, setTimerState] = useState<TimerState>('idle');
+  const [distractionCount, setDistractionCount] = useState(0);
+  const [attentionFeedback, setAttentionFeedback] = useState<{
+    isAttentive: boolean;
+    message: string;
+  } | null>(null);
+
   const [showCoach, setShowCoach] = useState(false);
   const [showScore, setShowScore] = useState(false);
   const [coachLoading, setCoachLoading] = useState(false);
@@ -48,6 +62,49 @@ export function FocusTimer() {
     summary: string;
     recommendations: string;
   } | null>(null);
+
+  const stopAttentionCheck = () => {
+    if (attentionIntervalRef.current) {
+      clearInterval(attentionIntervalRef.current);
+      attentionIntervalRef.current = null;
+    }
+    setAttentionFeedback(null);
+  };
+
+  const startAttentionCheck = useCallback(() => {
+    stopAttentionCheck(); // Ensure no multiple intervals are running
+    attentionIntervalRef.current = setInterval(async () => {
+      if (
+        videoRef.current &&
+        canvasRef.current &&
+        videoRef.current.readyState === 4
+      ) {
+        const video = videoRef.current;
+        const canvas = canvasRef.current;
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const context = canvas.getContext('2d');
+        if (context) {
+          context.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const imageDataUri = canvas.toDataURL('image/jpeg');
+
+          try {
+            const result = await detectUserAttention({ imageDataUri });
+            setAttentionFeedback({
+              isAttentive: result.isAttentive,
+              message: result.feedback,
+            });
+            if (!result.isAttentive) {
+              setDistractionCount((prev) => prev + 1);
+            }
+          } catch (error) {
+            console.error('Attention check failed:', error);
+            // Don't toast this to avoid spamming the user
+          }
+        }
+      }
+    }, ATTENTION_CHECK_INTERVAL);
+  }, []);
 
   useEffect(() => {
     const getCameraPermission = async () => {
@@ -70,27 +127,37 @@ export function FocusTimer() {
     };
 
     getCameraPermission();
+
+    return () => {
+      stopAttentionCheck();
+    };
   }, [toast]);
 
   const startFocus = () => {
     setTimerState('focusing');
     setTime(FOCUS_DURATION);
+    setDistractionCount(0);
+    startAttentionCheck();
   };
 
   const startBreak = () => {
     setTimerState('break');
     setTime(BREAK_DURATION);
+    stopAttentionCheck();
     setShowCoach(true);
   };
 
   const handleSessionEnd = () => {
     setTimerState('idle');
+    stopAttentionCheck();
     setShowScore(true);
   };
 
   const resetTimer = () => {
     setTimerState('idle');
     setTime(FOCUS_DURATION);
+    stopAttentionCheck();
+    setDistractionCount(0);
   };
 
   useEffect(() => {
@@ -151,15 +218,14 @@ export function FocusTimer() {
   const getFocusScore = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const distractions = formData.get('distractions') as string;
     const selfAssessment = formData.get('selfAssessment') as string;
 
     setScoreLoading(true);
     setScoreResult(null);
     try {
       const result = await calculateAiFocusScore({
-        sessionLog: 'Completed a 25-minute focus session.',
-        distractionEvents: distractions,
+        sessionLog: `Completed a 25-minute focus session with ${distractionCount} distraction(s) detected.`,
+        distractionEvents: `AI detected ${distractionCount} potential distraction(s).`,
         selfAssessment: selfAssessment,
       });
       setScoreResult(result);
@@ -194,6 +260,7 @@ export function FocusTimer() {
     <div className="flex flex-col items-center justify-center gap-6">
        <div className="relative w-full max-w-md mx-auto">
         <video ref={videoRef} className="w-full aspect-video rounded-md bg-muted" autoPlay muted />
+        <canvas ref={canvasRef} className="hidden" />
         {hasCameraPermission === false && (
             <div className="absolute inset-0 flex items-center justify-center rounded-md bg-black/50">
                  <Alert variant="destructive" className="w-auto">
@@ -202,6 +269,15 @@ export function FocusTimer() {
                         Please allow camera access to use this feature.
                     </AlertDescription>
                 </Alert>
+            </div>
+        )}
+        {attentionFeedback && (
+             <div className={cn(
+                "absolute bottom-2 left-2 flex items-center gap-2 rounded-full bg-background/80 px-3 py-1 text-sm shadow backdrop-blur-sm",
+                attentionFeedback.isAttentive ? "text-green-600" : "text-amber-600"
+              )}>
+                {attentionFeedback.isAttentive ? <Eye className="h-4 w-4" /> : <Zap className="h-4 w-4" />}
+                <span>{attentionFeedback.message}</span>
             </div>
         )}
        </div>
@@ -244,7 +320,7 @@ export function FocusTimer() {
       </div>
       <div className="flex items-center gap-4">
         {timerState === 'idle' && (
-          <Button size="lg" onClick={startFocus}>
+          <Button size="lg" onClick={startFocus} disabled={hasCameraPermission === false}>
             <Play className="mr-2 h-5 w-5" /> Start
           </Button>
         )}
@@ -321,14 +397,13 @@ export function FocusTimer() {
           </DialogHeader>
           {!scoreResult ? (
             <form onSubmit={getFocusScore} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="distractions">Any distractions?</Label>
-                <Textarea
-                  id="distractions"
-                  name="distractions"
-                  placeholder="e.g., Checked my phone twice, dog was barking."
-                />
-              </div>
+                <div className="space-y-2">
+                    <Label>Distractions Detected by AI</Label>
+                    <Input
+                    value={`${distractionCount} time(s)`}
+                    disabled
+                    />
+                </div>
               <div className="space-y-2">
                 <Label htmlFor="selfAssessment">How focused were you?</Label>
                 <Textarea
@@ -381,3 +456,5 @@ export function FocusTimer() {
     </div>
   );
 }
+
+    

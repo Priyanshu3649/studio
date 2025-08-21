@@ -11,7 +11,7 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-export const LearningStyleAssessmentInputSchema = z.object({
+const LearningStyleAssessmentInputSchema = z.object({
   age: z.string().describe("The user's age."),
   educationLevel: z.string().describe("The user's current education level."),
   learningGoal: z.string().describe('The primary learning goal of the user.'),
@@ -21,7 +21,7 @@ export const LearningStyleAssessmentInputSchema = z.object({
 });
 export type LearningStyleAssessmentInput = z.infer<typeof LearningStyleAssessmentInputSchema>;
 
-export const LearningStyleAssessmentOutputSchema = z.object({
+const LearningStyleAssessmentOutputSchema = z.object({
   learningStyle: z
     .enum(['visual', 'auditory', 'kinesthetic', 'reading-writing'])
     .describe('The determined learning style of the user.'),
