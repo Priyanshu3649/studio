@@ -34,13 +34,15 @@ export function AmbientSounds() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    // Initialize audioRef inside useEffect to ensure it runs only on the client
+    if (!audioRef.current) {
       const audio = new Audio();
       audio.loop = true;
       audioRef.current = audio;
     }
 
     return () => {
+      // Cleanup function to pause audio when component unmounts
       audioRef.current?.pause();
     };
   }, []);

@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import ReactMarkdown from 'react-markdown';
 import {
   Card,
   CardContent,
@@ -29,7 +30,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/select';
-import { cn } from '@/lib/utils';
 
 export function AiTools() {
   const { toast } = useToast();
@@ -295,10 +295,9 @@ export function AiTools() {
                   Your Personalized Study Plan
                 </CardTitle>
               </CardHeader>
-              <CardContent
-                className="prose prose-sm dark:prose-invert"
-                dangerouslySetInnerHTML={{ __html: mentorResult }}
-              />
+              <CardContent className="prose prose-sm dark:prose-invert max-w-none">
+                <ReactMarkdown>{mentorResult}</ReactMarkdown>
+              </CardContent>
             </Card>
           )}
         </>
@@ -307,7 +306,7 @@ export function AiTools() {
   ];
 
   return (
-    <Card className="lg:col-span-3">
+    <Card>
       <CardHeader>
         <CardTitle>AI-Powered Tools</CardTitle>
         <CardDescription>
@@ -315,21 +314,21 @@ export function AiTools() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Accordion type="single" collapsible className="w-full" defaultValue="note-analysis">
+        <Accordion type="single" collapsible className="w-full">
           {tools.map((tool) => (
             <AccordionItem value={tool.id} key={tool.id}>
               <AccordionTrigger>
                 <div className="flex items-center gap-3">
                   <tool.icon className="h-5 w-5 text-primary" />
-                  <div>
-                    <p className="text-base font-semibold">{tool.title}</p>
-                    <p className="text-sm text-muted-foreground text-left">
-                      {tool.description}
-                    </p>
-                  </div>
+                  <p className="text-base font-semibold">{tool.title}</p>
                 </div>
               </AccordionTrigger>
-              <AccordionContent className="pt-4">{tool.content}</AccordionContent>
+              <AccordionContent className="pt-4">
+                <p className="mb-4 text-sm text-muted-foreground">
+                  {tool.description}
+                </p>
+                {tool.content}
+              </AccordionContent>
             </AccordionItem>
           ))}
         </Accordion>
