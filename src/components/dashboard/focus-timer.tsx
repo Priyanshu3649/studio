@@ -1,5 +1,6 @@
+
 'use client';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -23,6 +24,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { generateMicrobreakEncouragement } from '@/ai/flows/micro-break-ai-coach';
 import { calculateAiFocusScore } from '@/ai/flows/ai-focus-score';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 type TimerState = 'idle' | 'focusing' | 'break';
 
@@ -31,6 +33,9 @@ const BREAK_DURATION = 5 * 60;
 
 export function FocusTimer() {
   const { toast } = useToast();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+
   const [time, setTime] = useState(FOCUS_DURATION);
   const [timerState, setTimerState] = useState<TimerState>('idle');
   const [showCoach, setShowCoach] = useState(false);
@@ -43,6 +48,29 @@ export function FocusTimer() {
     summary: string;
     recommendations: string;
   } | null>(null);
+
+  useEffect(() => {
+    const getCameraPermission = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        setHasCameraPermission(true);
+
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      } catch (error) {
+        console.error('Error accessing camera:', error);
+        setHasCameraPermission(false);
+        toast({
+          variant: 'destructive',
+          title: 'Camera Access Denied',
+          description: 'Please enable camera permissions in your browser settings to use this app.',
+        });
+      }
+    };
+
+    getCameraPermission();
+  }, [toast]);
 
   const startFocus = () => {
     setTimerState('focusing');
@@ -164,6 +192,20 @@ export function FocusTimer() {
 
   return (
     <div className="flex flex-col items-center justify-center gap-6">
+       <div className="relative w-full max-w-md mx-auto">
+        <video ref={videoRef} className="w-full aspect-video rounded-md bg-muted" autoPlay muted />
+        {hasCameraPermission === false && (
+            <div className="absolute inset-0 flex items-center justify-center rounded-md bg-black/50">
+                 <Alert variant="destructive" className="w-auto">
+                    <AlertTitle>Camera Access Required</AlertTitle>
+                    <AlertDescription>
+                        Please allow camera access to use this feature.
+                    </AlertDescription>
+                </Alert>
+            </div>
+        )}
+       </div>
+
       <div className="relative h-48 w-48">
         <svg className="h-full w-full" viewBox="0 0 100 100">
           <circle

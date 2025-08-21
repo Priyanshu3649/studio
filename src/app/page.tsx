@@ -28,7 +28,7 @@ export default function DashboardPage({ user }: { user: User | null }) {
             <CardHeader>
               <CardTitle>Start a Focus Session</CardTitle>
               <CardDescription>
-                Select your time, eliminate distractions, and get to work.
+                Enable your camera to track attention and get real-time feedback.
               </CardDescription>
             </CardHeader>
             <CardContent>
