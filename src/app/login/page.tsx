@@ -34,6 +34,7 @@ import {
 } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import { Textarea } from '@/components/ui/textarea';
+import { Separator } from '@/components/ui/separator';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -51,6 +52,12 @@ export default function LoginPage() {
   const [prevScores, setPrevScores] = useState('');
   const [confidence, setConfidence] = useState([50]);
   const [studyTime, setStudyTime] = useState('');
+  const [learningStyle, setLearningStyle] = useState('');
+  const [studyEnvironment, setStudyEnvironment] = useState('');
+  const [learningGoal, setLearningGoal] = useState('');
+  const [subjects, setSubjects] = useState('');
+  const [hobbies, setHobbies] = useState('');
+
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,7 +100,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[400px]">
+      <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[450px]">
         <div className="flex flex-col space-y-2 text-center">
           <div className="flex items-center justify-center gap-2 mb-4">
             <Logo />
@@ -158,8 +165,9 @@ export default function LoginPage() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                  {/* Basic Info */}
+                  {/* Section 1: Basic Info */}
                   <div className="space-y-4">
+                     <h3 className="text-sm font-medium text-muted-foreground">Basic Information</h3>
                     <div className="space-y-2">
                       <Label htmlFor="signup-name">Full Name</Label>
                       <Input
@@ -208,8 +216,11 @@ export default function LoginPage() {
                     </div>
                   </div>
 
-                  {/* Education Details */}
+                  <Separator />
+
+                  {/* Section 2: Education Details */}
                   <div className="space-y-4">
+                    <h3 className="text-sm font-medium text-muted-foreground">Education Details</h3>
                      <div className="space-y-2">
                         <Label htmlFor="educationLevel">Current Education Level</Label>
                         <Select onValueChange={setEducationLevel} value={educationLevel}>
@@ -247,8 +258,41 @@ export default function LoginPage() {
                       </div>
                   </div>
 
-                   {/* Self Assessment */}
+                  <Separator />
+
+                   {/* Section 3: Learning Style & Preferences */}
                    <div className="space-y-4">
+                    <h3 className="text-sm font-medium text-muted-foreground">Learning Preferences</h3>
+                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="learningStyle">Preferred Learning Style</Label>
+                            <Select onValueChange={setLearningStyle} value={learningStyle}>
+                                <SelectTrigger id="learningStyle">
+                                    <SelectValue placeholder="Select a style" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="visual">Visual (diagrams, charts)</SelectItem>
+                                    <SelectItem value="auditory">Auditory (lectures, discussions)</SelectItem>
+                                    <SelectItem value="kinesthetic">Kinesthetic (hands-on activities)</SelectItem>
+                                    <SelectItem value="reading-writing">Reading/Writing (notes, articles)</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="studyEnvironment">Ideal Study Environment</Label>
+                             <Select onValueChange={setStudyEnvironment} value={studyEnvironment}>
+                                <SelectTrigger id="studyEnvironment">
+                                    <SelectValue placeholder="Select an environment" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="quiet">A quiet place</SelectItem>
+                                    <SelectItem value="music">With background music</SelectItem>
+                                    <SelectItem value="cafe">A busy place like a cafe</SelectItem>
+                                    <SelectItem value="group">In a study group</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                     </div>
                       <div className="space-y-2">
                         <Label>How confident are you about your previous knowledge?</Label>
                         <div className="flex justify-between text-xs text-muted-foreground">
@@ -273,6 +317,41 @@ export default function LoginPage() {
                         />
                       </div>
                    </div>
+
+                    <Separator />
+
+                    {/* Section 4: Goals and Interests */}
+                    <div className="space-y-4">
+                        <h3 className="text-sm font-medium text-muted-foreground">Goals & Interests</h3>
+                         <div className="space-y-2">
+                            <Label htmlFor="learningGoal">What is your primary learning goal?</Label>
+                            <Input
+                                id="learningGoal"
+                                placeholder="e.g., Ace my exams, learn a new skill"
+                                value={learningGoal}
+                                onChange={(e) => setLearningGoal(e.target.value)}
+                            />
+                         </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="subjects">Favorite & Least Favorite Subjects</Label>
+                            <Textarea
+                                id="subjects"
+                                placeholder="e.g., Love: Physics, Dislike: History"
+                                value={subjects}
+                                onChange={(e) => setSubjects(e.target.value)}
+                            />
+                         </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="hobbies">Hobbies & Interests</Label>
+                             <Textarea
+                                id="hobbies"
+                                placeholder="e.g., Playing guitar, hiking, video games"
+                                value={hobbies}
+                                onChange={(e) => setHobbies(e.target.value)}
+                            />
+                         </div>
+                    </div>
+
 
                 </CardContent>
                 <CardFooter>
