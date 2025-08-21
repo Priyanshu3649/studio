@@ -34,7 +34,7 @@ graph TD
     E -- Returns AI Models' Output --> D
 
     subgraph "Frontend Components & Pages"
-        direction LR
+        
         B1[Dashboard]
         B2[Focus Session Page]
         B3[Onboarding & Assessment]
@@ -43,7 +43,7 @@ graph TD
     end
 
     subgraph "Genkit AI Flow Examples"
-        direction LR
+        
         D1[generateAiVideo]
         D2[detectUserAttention]
         D3[determineLearningStyle]
