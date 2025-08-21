@@ -7,7 +7,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -24,6 +29,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/select';
+import { cn } from '@/lib/utils';
 
 export function AiTools() {
   const { toast } = useToast();
@@ -148,6 +154,158 @@ export function AiTools() {
     }
   };
 
+  const tools = [
+    {
+      id: 'note-analysis',
+      title: 'AI Note Analysis',
+      description: 'Get feedback on your note-taking.',
+      icon: Wand2,
+      content: (
+        <div className="grid gap-4">
+          <Textarea
+            placeholder="Paste your notes here..."
+            className="h-32"
+            value={noteText}
+            onChange={(e) => setNoteText(e.target.value)}
+          />
+          <Button onClick={handleNoteAnalysis} disabled={noteAnalysisLoading}>
+            {noteAnalysisLoading ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Wand2 className="mr-2 h-4 w-4" />
+            )}
+            Analyze Notes
+          </Button>
+          {noteAnalysisResult && (
+            <Card className="bg-muted/50">
+              <CardHeader>
+                <CardTitle className="text-lg">Analysis Feedback</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="whitespace-pre-wrap">{noteAnalysisResult}</p>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      ),
+    },
+    {
+      id: 'summarizer',
+      title: 'Handwritten Note Summarizer',
+      description: 'Upload an image of your notes for a quick summary.',
+      icon: FileUp,
+      content: (
+        <div className="grid gap-4">
+          <div className="grid w-full max-w-sm items-center gap-1.5">
+            <Label htmlFor="note-file">Upload Handwritten Notes</Label>
+            <Input
+              id="note-file"
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+            />
+          </div>
+          <Button
+            onClick={handleNoteSummarization}
+            disabled={summarizerLoading}
+          >
+            {summarizerLoading ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <FileUp className="mr-2 h-4 w-4" />
+            )}
+            Summarize Note
+          </Button>
+          {summarizerResult && (
+            <Card className="bg-muted/50">
+              <CardHeader>
+                <CardTitle className="text-lg">Summary</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="whitespace-pre-wrap">{summarizerResult}</p>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      ),
+    },
+    {
+      id: 'mentor',
+      title: 'AI Mentor',
+      description: 'Get a personalized study plan.',
+      icon: BotMessageSquare,
+      content: (
+        <>
+          <form className="grid gap-4" onSubmit={handleMentor}>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="subject">Subject</Label>
+                <Input
+                  id="subject"
+                  name="subject"
+                  placeholder="e.g., Algebra II"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="availableTime">Available Time</Label>
+                <Input
+                  id="availableTime"
+                  name="availableTime"
+                  placeholder="e.g., 2 hours daily"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="learningStyle">Learning Style</Label>
+                <Select name="learningStyle" defaultValue="visual">
+                  <SelectTrigger id="learningStyle">
+                    <SelectValue placeholder="Select style" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="visual">Visual</SelectItem>
+                    <SelectItem value="auditory">Auditory</SelectItem>
+                    <SelectItem value="kinesthetic">Kinesthetic</SelectItem>
+                    <SelectItem value="reading">Reading/Writing</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="progress">Current Progress</Label>
+                <Input
+                  id="progress"
+                  name="progress"
+                  placeholder="e.g., Just started Chapter 3"
+                />
+              </div>
+            </div>
+            <Button type="submit" disabled={mentorLoading}>
+              {mentorLoading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <BotMessageSquare className="mr-2 h-4 w-4" />
+              )}
+              Generate Study Plan
+            </Button>
+          </form>
+          {mentorResult && (
+            <Card className="mt-4 bg-muted/50">
+              <CardHeader>
+                <CardTitle className="text-lg">
+                  Your Personalized Study Plan
+                </CardTitle>
+              </CardHeader>
+              <CardContent
+                className="prose prose-sm dark:prose-invert"
+                dangerouslySetInnerHTML={{ __html: mentorResult }}
+              />
+            </Card>
+          )}
+        </>
+      ),
+    },
+  ];
+
   return (
     <Card className="lg:col-span-3">
       <CardHeader>
@@ -157,145 +315,24 @@ export function AiTools() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Tabs defaultValue="note-analysis">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="note-analysis">AI Note Analysis</TabsTrigger>
-            <TabsTrigger value="summarizer">Note Summarizer</TabsTrigger>
-            <TabsTrigger value="mentor">AI Mentor</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="note-analysis" className="mt-4">
-            <div className="grid gap-4">
-              <Textarea
-                placeholder="Paste your notes here..."
-                className="h-32"
-                value={noteText}
-                onChange={(e) => setNoteText(e.target.value)}
-              />
-              <Button onClick={handleNoteAnalysis} disabled={noteAnalysisLoading}>
-                {noteAnalysisLoading ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <Wand2 className="mr-2 h-4 w-4" />
-                )}
-                Analyze Notes
-              </Button>
-              {noteAnalysisResult && (
-                <Card className="bg-muted/50">
-                  <CardHeader>
-                    <CardTitle className="text-lg">Analysis Feedback</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="whitespace-pre-wrap">{noteAnalysisResult}</p>
-                  </CardContent>
-                </Card>
-              )}
-            </div>
-          </TabsContent>
-
-          <TabsContent value="summarizer" className="mt-4">
-            <div className="grid gap-4">
-              <div className="grid w-full max-w-sm items-center gap-1.5">
-                <Label htmlFor="note-file">Upload Handwritten Notes</Label>
-                <Input
-                  id="note-file"
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileChange}
-                />
-              </div>
-              <Button
-                onClick={handleNoteSummarization}
-                disabled={summarizerLoading}
-              >
-                {summarizerLoading ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <FileUp className="mr-2 h-4 w-4" />
-                )}
-                Summarize Note
-              </Button>
-              {summarizerResult && (
-                <Card className="bg-muted/50">
-                  <CardHeader>
-                    <CardTitle className="text-lg">Summary</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="whitespace-pre-wrap">{summarizerResult}</p>
-                  </CardContent>
-                </Card>
-              )}
-            </div>
-          </TabsContent>
-
-          <TabsContent value="mentor" className="mt-4">
-            <form className="grid gap-4" onSubmit={handleMentor}>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="subject">Subject</Label>
-                  <Input
-                    id="subject"
-                    name="subject"
-                    placeholder="e.g., Algebra II"
-                    required
-                  />
+        <Accordion type="single" collapsible className="w-full" defaultValue="note-analysis">
+          {tools.map((tool) => (
+            <AccordionItem value={tool.id} key={tool.id}>
+              <AccordionTrigger>
+                <div className="flex items-center gap-3">
+                  <tool.icon className="h-5 w-5 text-primary" />
+                  <div>
+                    <p className="text-base font-semibold">{tool.title}</p>
+                    <p className="text-sm text-muted-foreground text-left">
+                      {tool.description}
+                    </p>
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="availableTime">Available Time</Label>
-                  <Input
-                    id="availableTime"
-                    name="availableTime"
-                    placeholder="e.g., 2 hours daily"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="learningStyle">Learning Style</Label>
-                  <Select name="learningStyle" defaultValue="visual">
-                    <SelectTrigger id="learningStyle">
-                      <SelectValue placeholder="Select style" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="visual">Visual</SelectItem>
-                      <SelectItem value="auditory">Auditory</SelectItem>
-                      <SelectItem value="kinesthetic">Kinesthetic</SelectItem>
-                      <SelectItem value="reading">Reading/Writing</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="progress">Current Progress</Label>
-                  <Input
-                    id="progress"
-                    name="progress"
-                    placeholder="e.g., Just started Chapter 3"
-                  />
-                </div>
-              </div>
-              <Button type="submit" disabled={mentorLoading}>
-                {mentorLoading ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <BotMessageSquare className="mr-2 h-4 w-4" />
-                )}
-                Generate Study Plan
-              </Button>
-            </form>
-            {mentorResult && (
-              <Card className="mt-4 bg-muted/50">
-                <CardHeader>
-                  <CardTitle className="text-lg">
-                    Your Personalized Study Plan
-                  </CardTitle>
-                </CardHeader>
-                <CardContent
-                  className="prose prose-sm dark:prose-invert"
-                  dangerouslySetInnerHTML={{ __html: mentorResult }}
-                />
-              </CardContent>
-            )}
-          </TabsContent>
-        </Tabs>
+              </AccordionTrigger>
+              <AccordionContent className="pt-4">{tool.content}</AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
       </CardContent>
     </Card>
   );
