@@ -1,3 +1,6 @@
+
+'use client';
+import { AppShell } from '@/components/app-shell';
 import {
   Card,
   CardContent,
@@ -14,6 +17,7 @@ import { Header } from '@/components/header';
 
 export default function DashboardPage() {
   return (
+    <AppShell>
     <div className="flex flex-1 flex-col gap-6">
       <Header />
       <main className="grid flex-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -38,5 +42,6 @@ export default function DashboardPage() {
         </div>
       </main>
     </div>
+    </AppShell>
   );
 }
