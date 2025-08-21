@@ -31,13 +31,13 @@ export function GamificationStats() {
       <CardContent>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {stats.map(({ name, value, Icon, color }) => (
-            <Card key={name} className="flex items-center p-4">
+            <Card key={name} className="flex flex-row items-center p-4">
               <div
                 className={`mr-4 rounded-lg bg-primary/10 p-3 ${color}`}
               >
                 <Icon className="h-6 w-6" />
               </div>
-              <div>
+              <div className="flex flex-col">
                 <p className="text-sm text-muted-foreground">{name}</p>
                 <p className="text-2xl font-bold">{value}</p>
               </div>
