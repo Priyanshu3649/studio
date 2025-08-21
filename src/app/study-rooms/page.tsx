@@ -1,4 +1,7 @@
 
+'use client';
+
+import { useState } from 'react';
 import { AppShell } from '@/components/app-shell';
 import { Header } from '@/components/header';
 import { Button } from '@/components/ui/button';
@@ -12,7 +15,16 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Search, Users, Video, PlusCircle } from 'lucide-react';
-import Image from 'next/image';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 const mockRooms = [
     { name: "Quantum Physics AMA", members: 12, mode: "Q&A" },
@@ -22,6 +34,19 @@ const mockRooms = [
 ]
 
 export default function StudyRoomsPage() {
+  const [selectedRoom, setSelectedRoom] = useState<string | null>(null);
+
+  const handleJoinClick = (roomName: string) => {
+    setSelectedRoom(roomName);
+  };
+
+  const handleJoinConfirm = () => {
+    // Here you would add the logic to actually join the room
+    // For now, we'll just close the dialog.
+    console.log(`Joining ${selectedRoom}...`);
+    setSelectedRoom(null);
+  };
+
   return (
     <AppShell>
       <div className="flex flex-1 flex-col gap-6">
@@ -65,7 +90,7 @@ export default function StudyRoomsPage() {
                             <div className='flex items-center text-sm text-muted-foreground'>
                                 <Users className='h-4 w-4 mr-1' /> {room.members} members online
                             </div>
-                            <Button variant="outline">
+                            <Button variant="outline" onClick={() => handleJoinClick(room.name)}>
                                 <Video className="mr-2 h-4 w-4" />
                                 Join Room
                             </Button>
@@ -76,6 +101,20 @@ export default function StudyRoomsPage() {
           </Card>
         </main>
       </div>
+      <AlertDialog open={!!selectedRoom} onOpenChange={(open) => !open && setSelectedRoom(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Join Study Room?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to join the "{selectedRoom}" study room?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setSelectedRoom(null)}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleJoinConfirm}>Join</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AppShell>
   );
 }
