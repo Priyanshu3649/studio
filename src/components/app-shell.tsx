@@ -35,7 +35,7 @@ const menuItems = [
     icon: LayoutDashboard,
   },
   {
-    href: '#',
+    href: '/ai-mentor',
     label: 'AI Mentor',
     icon: BotMessageSquare,
   },
