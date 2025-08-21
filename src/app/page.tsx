@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/card';
 import { GamificationStats } from '@/components/dashboard/gamification-stats';
 import { FocusTimer } from '@/components/dashboard/focus-timer';
-import { AmbientSounds } from '@/components/dashboard/ambient-sounds';
+import { VideoGenerator } from '@/components/dashboard/video-generator';
 import { AiTools } from '@/components/dashboard/ai-tools';
 import { Achievements } from '@/components/dashboard/achievements';
 import { Header } from '@/components/header';
@@ -38,7 +38,7 @@ export default function DashboardPage({ user }: { user: User | null }) {
           <AiTools />
         </div>
         <div className="grid auto-rows-max items-start gap-6">
-          <AmbientSounds />
+          <VideoGenerator />
           <Achievements user={user} />
         </div>
       </main>
