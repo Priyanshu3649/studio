@@ -65,24 +65,23 @@ graph TD
     D --- D1 & D2 & D3 & D4 & D5
 `;
 
-mermaid.initialize({
-  startOnLoad: true,
-  theme: 'base',
-  themeVariables: {
-    background: '#ffffff',
-    primaryColor: '#f0f0f0',
-    primaryTextColor: '#333',
-    primaryBorderColor: '#ccc',
-    lineColor: '#666',
-    textColor: '#333',
-    fontSize: '14px',
-  },
-});
-
 export default function ArchitecturePage() {
     const mermaidRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
+        mermaid.initialize({
+            startOnLoad: false, // We will call run manually
+            theme: 'base',
+            themeVariables: {
+                background: '#ffffff',
+                primaryColor: '#f0f0f0',
+                primaryTextColor: '#333',
+                primaryBorderColor: '#ccc',
+                lineColor: '#666',
+                textColor: '#333',
+                fontSize: '14px',
+            },
+        });
         if (mermaidRef.current) {
             mermaid.run({
                 nodes: [mermaidRef.current]
@@ -103,7 +102,7 @@ export default function ArchitecturePage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-                <div ref={mermaidRef} className="mermaid w-full">
+                <div ref={mermaidRef} className="mermaid w-full flex justify-center">
                     {mermaidChart}
                 </div>
             </CardContent>
