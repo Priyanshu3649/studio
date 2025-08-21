@@ -20,6 +20,7 @@ import {
   Users,
   BarChart,
   Settings,
+  Briefcase,
 } from 'lucide-react';
 import { Logo } from './logo';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
@@ -43,6 +44,11 @@ const menuItems = [
     href: '/study-rooms',
     label: 'Study Rooms',
     icon: Users,
+  },
+  {
+    href: '/opportunities',
+    label: 'Opportunities',
+    icon: Briefcase,
   },
   {
     href: '/parental-dashboard',
