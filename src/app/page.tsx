@@ -1,3 +1,42 @@
-export default function Home() {
-  return <></>;
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { GamificationStats } from '@/components/dashboard/gamification-stats';
+import { FocusTimer } from '@/components/dashboard/focus-timer';
+import { AmbientSounds } from '@/components/dashboard/ambient-sounds';
+import { AiTools } from '@/components/dashboard/ai-tools';
+import { Achievements } from '@/components/dashboard/achievements';
+import { Header } from '@/components/header';
+
+export default function DashboardPage() {
+  return (
+    <div className="flex flex-1 flex-col gap-6">
+      <Header />
+      <main className="grid flex-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid auto-rows-max items-start gap-6 lg:col-span-2">
+          <GamificationStats />
+          <Card>
+            <CardHeader>
+              <CardTitle>Start a Focus Session</CardTitle>
+              <CardDescription>
+                Select your time, eliminate distractions, and get to work.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <FocusTimer />
+            </CardContent>
+          </Card>
+          <AiTools />
+        </div>
+        <div className="grid auto-rows-max items-start gap-6">
+          <AmbientSounds />
+          <Achievements />
+        </div>
+      </main>
+    </div>
+  );
 }
