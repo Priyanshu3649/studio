@@ -1,28 +1,54 @@
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Flame, Star, Trophy } from 'lucide-react';
+import type { User } from 'firebase/auth';
 
-const stats = [
+const defaultStats = [
   {
     name: 'Points',
-    value: '1,250',
+    value: '150',
     Icon: Star,
     color: 'text-yellow-500',
   },
   {
     name: 'Streak',
-    value: '5 days',
+    value: '1 day',
     Icon: Flame,
     color: 'text-orange-500',
   },
   {
     name: 'Rank',
-    value: '#12',
+    value: '#152',
     Icon: Trophy,
     color: 'text-sky-500',
   },
 ];
 
-export function GamificationStats() {
+const adminStats = [
+    {
+      name: 'Points',
+      value: '12,250',
+      Icon: Star,
+      color: 'text-yellow-500',
+    },
+    {
+      name: 'Streak',
+      value: '25 days',
+      Icon: Flame,
+      color: 'text-orange-500',
+    },
+    {
+      name: 'Rank',
+      value: '#3',
+      Icon: Trophy,
+      color: 'text-sky-500',
+    },
+  ];
+
+export function GamificationStats({ user }: { user: User | null }) {
+  const isAdmin = user?.email === 'pandeypriyanshu53@gmail.com';
+  const stats = isAdmin ? adminStats : defaultStats;
+
   return (
     <Card>
       <CardHeader>

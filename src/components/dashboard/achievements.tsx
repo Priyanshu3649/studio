@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { FC } from 'react';
@@ -15,6 +16,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { Award, BookOpen, Clock, Star, Zap, Target } from 'lucide-react';
+import type { User } from 'firebase/auth';
 
 interface Achievement {
   id: string;
@@ -24,7 +26,7 @@ interface Achievement {
   Icon: FC<React.SVGProps<SVGSVGElement>>;
 }
 
-const achievementsList: Achievement[] = [
+const defaultAchievements: Achievement[] = [
   {
     id: 'first-session',
     name: 'First Session',
@@ -36,7 +38,7 @@ const achievementsList: Achievement[] = [
     id: 'streak-3-days',
     name: '3-Day Streak',
     description: 'Maintain a study streak for 3 consecutive days.',
-    unlocked: true,
+    unlocked: false,
     Icon: Zap,
   },
   {
@@ -57,7 +59,7 @@ const achievementsList: Achievement[] = [
     id: 'night-owl',
     name: 'Night Owl',
     description: 'Finish a study session after midnight.',
-    unlocked: true,
+    unlocked: false,
     Icon: Clock,
   },
   {
@@ -69,7 +71,56 @@ const achievementsList: Achievement[] = [
   },
 ];
 
-export function Achievements() {
+const adminAchievements: Achievement[] = [
+    {
+      id: 'first-session',
+      name: 'First Session',
+      description: 'Complete your first focus session.',
+      unlocked: true,
+      Icon: Star,
+    },
+    {
+      id: 'streak-3-days',
+      name: '3-Day Streak',
+      description: 'Maintain a study streak for 3 consecutive days.',
+      unlocked: true,
+      Icon: Zap,
+    },
+    {
+      id: 'deep-focus',
+      name: 'Deep Focus',
+      description: 'Complete a 2-hour focus session.',
+      unlocked: true,
+      Icon: Target,
+    },
+    {
+      id: 'master-learner',
+      name: 'Master Learner',
+      description: 'Complete 100 hours of focused study.',
+      unlocked: false,
+      Icon: Award,
+    },
+    {
+      id: 'night-owl',
+      name: 'Night Owl',
+      description: 'Finish a study session after midnight.',
+      unlocked: true,
+      Icon: Clock,
+    },
+    {
+      id: 'early-bird',
+      name: 'Early Bird',
+      description: 'Start a study session before 6 AM.',
+      unlocked: true,
+      Icon: BookOpen,
+    },
+  ];
+
+
+export function Achievements({ user }: { user: User | null }) {
+  const isAdmin = user?.email === 'pandeypriyanshu53@gmail.com';
+  const achievementsList = isAdmin ? adminAchievements : defaultAchievements;
+
   return (
     <Card>
       <CardHeader>

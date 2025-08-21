@@ -14,15 +14,16 @@ import { AmbientSounds } from '@/components/dashboard/ambient-sounds';
 import { AiTools } from '@/components/dashboard/ai-tools';
 import { Achievements } from '@/components/dashboard/achievements';
 import { Header } from '@/components/header';
+import type { User } from 'firebase/auth';
 
-export default function DashboardPage() {
+export default function DashboardPage({ user }: { user: User | null }) {
   return (
     <AppShell>
     <div className="flex flex-1 flex-col gap-6">
       <Header />
       <main className="grid flex-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
         <div className="grid auto-rows-max items-start gap-6 lg:col-span-2">
-          <GamificationStats />
+          <GamificationStats user={user} />
           <Card>
             <CardHeader>
               <CardTitle>Start a Focus Session</CardTitle>
@@ -38,7 +39,7 @@ export default function DashboardPage() {
         </div>
         <div className="grid auto-rows-max items-start gap-6">
           <AmbientSounds />
-          <Achievements />
+          <Achievements user={user} />
         </div>
       </main>
     </div>

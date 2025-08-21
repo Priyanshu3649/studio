@@ -26,6 +26,7 @@ import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useEffect, useState } from 'react';
+import React from 'react';
 
 const menuItems = [
   {
@@ -69,6 +70,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const displayName = user?.displayName || 'Student';
   const fallback = displayName.charAt(0).toUpperCase();
+
+  const childrenWithProps = React.Children.map(children, child => {
+    if (React.isValidElement(child)) {
+      return React.cloneElement(child, { user } as { user: User | null });
+    }
+    return child;
+  });
 
   return (
     <SidebarProvider>
@@ -118,7 +126,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </SidebarFooter>
         </Sidebar>
         <SidebarInset>
-          <div className="p-4 sm:p-6 md:p-8">{children}</div>
+          <div className="p-4 sm:p-6 md:p-8">{childrenWithProps}</div>
         </SidebarInset>
       </div>
     </SidebarProvider>
