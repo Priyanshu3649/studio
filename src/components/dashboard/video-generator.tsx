@@ -43,9 +43,12 @@ export function VideoGenerator() {
       });
     } catch (error: any) {
       console.error(error);
+      const isBillingError = error.message?.includes('billing enabled');
       toast({
         title: 'Video Generation Failed',
-        description: error.message || 'An unexpected error occurred. Please try again.',
+        description: isBillingError
+            ? 'This feature requires Google Cloud billing to be enabled. Please check your project settings.'
+            : 'An unexpected error occurred. Please try again.',
         variant: 'destructive',
       });
     } finally {

@@ -75,9 +75,12 @@ function FocusSessionComponent() {
             setVideoUrl(result.videoUrl);
         } catch (error: any) {
             console.error('Video generation failed:', error);
+            const isBillingError = error.message?.includes('billing enabled');
             toast({
                 title: 'Video Generation Failed',
-                description: 'Could not generate a video for this topic. Please try another one.',
+                description: isBillingError
+                    ? 'This feature requires Google Cloud billing to be enabled. Please check your project settings.'
+                    : 'Could not generate a video for this topic. Please try another one.',
                 variant: 'destructive',
             });
             router.push('/');
