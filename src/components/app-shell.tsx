@@ -29,6 +29,7 @@ import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useEffect, useState } from 'react';
 import React from 'react';
+import { useRouter } from 'next/navigation';
 
 const menuItems = [
   {
@@ -70,22 +71,32 @@ const menuItems = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
+      if (currentUser) {
+        setUser(currentUser);
+      } else {
+        // Redirect if on a protected page and not logged in
+        if (pathname !== '/login' && pathname !== '/onboarding' && pathname !== '/assessment') {
+           // router.push('/login');
+        }
+      }
     });
     return () => unsubscribe();
-  }, []);
+  }, [pathname, router]);
 
 
   const displayName = user?.displayName || 'Student';
   const fallback = displayName.charAt(0).toUpperCase();
 
   const childrenWithProps = React.Children.map(children, child => {
-    if (React.isValidElement(child)) {
-      return React.cloneElement(child, { user } as { user: User | null });
+    // This check is important to make sure we are not trying to clone a text node or something similar
+    if (React.isValidElement(child) && typeof child.type !== 'string') {
+        // Here we are casting the props to include our user prop
+        return React.cloneElement(child as React.ReactElement<{ user: User | null }>, { user });
     }
     return child;
   });
@@ -138,7 +149,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </SidebarFooter>
         </Sidebar>
         <SidebarInset>
-          <div className="p-4 sm:p-6 md:p-8">{childrenWithProps}</div>
+          <div className="p-4 sm:p-6 md:p-8">{children}</div>
         </SidebarInset>
       </div>
     </SidebarProvider>

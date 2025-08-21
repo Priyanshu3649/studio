@@ -1,5 +1,7 @@
 
 'use client';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { AppShell } from '@/components/app-shell';
 import {
   Card,
@@ -15,8 +17,35 @@ import { Achievements } from '@/components/dashboard/achievements';
 import { Header } from '@/components/header';
 import type { User } from 'firebase/auth';
 import { FocusSessionForm } from '@/components/dashboard/focus-session-form';
+import { Loader2 } from 'lucide-react';
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
-export default function DashboardPage({ user }: { user: User | null }) {
+export default function DashboardPage() {
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (!currentUser) {
+        router.push('/login');
+      } else {
+        setUser(currentUser);
+        setLoading(false);
+      }
+    });
+    return () => unsubscribe();
+  }, [router]);
+
+  if (loading) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
     <AppShell>
     <div className="flex flex-1 flex-col gap-6">
