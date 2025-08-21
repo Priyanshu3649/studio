@@ -9,12 +9,12 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { GamificationStats } from '@/components/dashboard/gamification-stats';
-import { FocusTimer } from '@/components/dashboard/focus-timer';
 import { VideoGenerator } from '@/components/dashboard/video-generator';
 import { AiTools } from '@/components/dashboard/ai-tools';
 import { Achievements } from '@/components/dashboard/achievements';
 import { Header } from '@/components/header';
 import type { User } from 'firebase/auth';
+import { FocusSessionForm } from '@/components/dashboard/focus-session-form';
 
 export default function DashboardPage({ user }: { user: User | null }) {
   return (
@@ -26,13 +26,13 @@ export default function DashboardPage({ user }: { user: User | null }) {
           <GamificationStats user={user} />
           <Card>
             <CardHeader>
-              <CardTitle>Start a Focus Session</CardTitle>
+              <CardTitle>Start an Immersive Focus Session</CardTitle>
               <CardDescription>
-                Enable your camera to track attention and get real-time feedback.
+                Tell us what you want to learn, and we'll create a distraction-free, video-based study environment for you.
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <FocusTimer />
+              <FocusSessionForm />
             </CardContent>
           </Card>
           <AiTools />
