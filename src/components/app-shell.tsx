@@ -1,34 +1,34 @@
 
 'use client';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   SidebarProvider,
   Sidebar,
   SidebarHeader,
   SidebarContent,
-  SidebarTrigger,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
-  SidebarInset,
 } from '@/components/ui/sidebar';
 import {
   LayoutDashboard,
   BotMessageSquare,
   Users,
-  BarChart,
   Settings,
   Briefcase,
+  BarChart,
+  LogOut,
 } from 'lucide-react';
 import { Logo } from './logo';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
-import { onAuthStateChanged, User } from 'firebase/auth';
+import { onAuthStateChanged, signOut, User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useEffect, useState } from 'react';
 import React from 'react';
-import { useRouter } from 'next/navigation';
+import { Button } from './ui/button';
+import { useToast } from '@/hooks/use-toast';
 
 const menuItems = [
   {
@@ -66,6 +66,7 @@ const menuItems = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { toast } = useToast();
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
@@ -73,27 +74,37 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       if (currentUser) {
         setUser(currentUser);
       } else {
-        // Redirect if on a protected page and not logged in
-        if (pathname !== '/login' && pathname !== '/onboarding' && pathname !== '/assessment') {
-           router.push('/login');
+        if (
+          pathname !== '/login' &&
+          pathname !== '/onboarding' &&
+          pathname !== '/assessment'
+        ) {
+          router.push('/login');
         }
       }
     });
     return () => unsubscribe();
   }, [pathname, router]);
 
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      toast({
+        title: 'Logged Out',
+        description: 'You have been successfully logged out.',
+      });
+      router.push('/login');
+    } catch (error: any) {
+      toast({
+        title: 'Logout Error',
+        description: error.message,
+        variant: 'destructive',
+      });
+    }
+  };
 
   const displayName = user?.displayName || 'Student';
   const fallback = displayName.charAt(0).toUpperCase();
-
-  const childrenWithProps = React.Children.map(children, child => {
-    // This check is important to make sure we are not trying to clone a text node or something similar
-    if (React.isValidElement(child) && typeof child.type !== 'string') {
-        // Here we are casting the props to include our user prop
-        return React.cloneElement(child as React.ReactElement<{ user: User | null }>, { user });
-    }
-    return child;
-  });
 
   return (
     <SidebarProvider>
@@ -124,27 +135,38 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </SidebarMenu>
           </SidebarContent>
           <SidebarFooter>
-             <Link href="/settings" className="w-full">
-                <div className="flex items-center gap-2 p-2 w-full">
-                <Avatar className="h-10 w-10">
+            <div className="flex items-center justify-between p-2">
+              <Link href="/settings" className="flex-1">
+                <div className="flex items-center gap-2">
+                  <Avatar className="h-10 w-10">
                     <AvatarImage
-                    src={user?.photoURL || "https://placehold.co/100x100.png"}
-                    alt="@student"
-                    data-ai-hint="student avatar"
+                      src={user?.photoURL || 'https://placehold.co/100x100.png'}
+                      alt="@student"
+                      data-ai-hint="student avatar"
                     />
                     <AvatarFallback>{fallback}</AvatarFallback>
-                </Avatar>
-                <div className="group-data-[collapsible=icon]:hidden">
+                  </Avatar>
+                  <div className="group-data-[collapsible=icon]:hidden">
                     <p className="font-semibold">{displayName}</p>
                     <p className="text-xs text-muted-foreground">Student</p>
+                  </div>
                 </div>
-                </div>
-            </Link>
+              </Link>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleLogout}
+                className="group-data-[collapsible=expanded]:flex"
+              >
+                <LogOut />
+                <span className="sr-only">Log Out</span>
+              </Button>
+            </div>
           </SidebarFooter>
         </Sidebar>
-        <SidebarInset>
+        <div className="flex-1">
           <div className="p-4 sm:p-6 md:p-8">{children}</div>
-        </SidebarInset>
+        </div>
       </div>
     </SidebarProvider>
   );
