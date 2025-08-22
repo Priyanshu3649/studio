@@ -19,10 +19,12 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import { Loader2, Wand2, FileUp } from 'lucide-react';
+import { Loader2, Wand2, FileUp, FileText } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { provideAiNoteAnalysis } from '@/ai/flows/ai-note-analysis';
 import { summarizeNotes } from '@/ai/flows/offline-note-summarization';
+import { generateScript } from '@/ai/flows/script-generator';
+import { ScrollArea } from '../ui/scroll-area';
 
 export function AiTools() {
   const { toast } = useToast();
@@ -33,6 +35,10 @@ export function AiTools() {
   const [summarizerLoading, setSummarizerLoading] = useState(false);
   const [summarizerResult, setSummarizerResult] = useState('');
   const [noteFile, setNoteFile] = useState<File | null>(null);
+
+  const [scriptLoading, setScriptLoading] = useState(false);
+  const [scriptResult, setScriptResult] = useState('');
+  const [scriptTopic, setScriptTopic] = useState('');
 
   const handleNoteAnalysis = async () => {
     if (!noteText.trim()) {
@@ -104,6 +110,33 @@ export function AiTools() {
       console.error(error);
     } finally {
       setSummarizerLoading(false);
+    }
+  };
+
+  const handleScriptGeneration = async () => {
+    if (!scriptTopic.trim()) {
+      toast({
+        title: 'Error',
+        description: 'Please enter a topic for the script.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    setScriptLoading(true);
+    setScriptResult('');
+    try {
+      const result = await generateScript({ topic: scriptTopic });
+      setScriptResult(result.script);
+    } catch (error) {
+      toast({
+        title: 'Error Generating Script',
+        description:
+          'There was an issue with the AI script generator. Please try again.',
+        variant: 'destructive',
+      });
+      console.error(error);
+    } finally {
+      setScriptLoading(false);
     }
   };
 
@@ -179,6 +212,65 @@ export function AiTools() {
               </CardContent>
             </Card>
           )}
+        </div>
+      ),
+    },
+    {
+      id: 'script-generator',
+      title: 'Presentation Script Generator',
+      description: 'Generate an explanatory script for any topic.',
+      icon: FileText,
+      content: (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="script-topic">Topic</Label>
+              <Input
+                id="script-topic"
+                placeholder="e.g., The water cycle"
+                value={scriptTopic}
+                onChange={(e) => setScriptTopic(e.target.value)}
+              />
+            </div>
+            <Button
+              onClick={handleScriptGeneration}
+              disabled={scriptLoading}
+              className="w-full"
+            >
+              {scriptLoading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <FileText className="mr-2 h-4 w-4" />
+              )}
+              Generate Script
+            </Button>
+          </div>
+          <div className="relative">
+            <Card className="h-96">
+              <CardHeader>
+                <CardTitle className="text-lg">Generated Script</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {scriptLoading ? (
+                  <div className="flex items-center justify-center h-full">
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                  </div>
+                ) : scriptResult ? (
+                  <ScrollArea className="h-72">
+                    <div className="prose prose-sm dark:prose-invert max-w-none pr-4">
+                      <ReactMarkdown>{scriptResult}</ReactMarkdown>
+                    </div>
+                  </ScrollArea>
+                ) : (
+                  <div className="flex items-center justify-center h-full">
+                    <p className="text-muted-foreground">
+                      Your script will appear here.
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
         </div>
       ),
     },
