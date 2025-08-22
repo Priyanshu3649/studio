@@ -30,7 +30,7 @@ import { useToast } from '@/hooks/use-toast';
 import { generateMicrobreakEncouragement } from '@/ai/flows/micro-break-ai-coach';
 import { calculateAiFocusScore } from '@/ai/flows/ai-focus-score';
 import { detectUserAttention } from '@/ai/flows/attention-detection';
-import { generateAiVideo } from '@/ai/flows/ai-video-generation';
+import { findYoutubeVideo } from '@/ai/flows/ai-video-generation';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
 import { Logo } from '@/components/logo';
@@ -71,16 +71,16 @@ function FocusSessionComponent() {
     const fetchVideo = async () => {
         setVideoLoading(true);
         try {
-            const result = await generateAiVideo({ prompt: `An animated educational video about ${topic}` });
-            setVideoUrl(result.videoUrl);
+            const result = await findYoutubeVideo({ topic });
+            setVideoUrl(`https://www.youtube.com/embed/${result.youtubeVideoId}?autoplay=1`);
         } catch (error: any) {
-            console.error('Video generation failed:', error);
+            console.error('Video search failed:', error);
             const isBillingError = error.message?.includes('billing enabled');
             toast({
-                title: 'Video Generation Failed',
+                title: 'Video Search Failed',
                 description: isBillingError
                     ? 'This feature requires Google Cloud billing to be enabled. Please check your project settings.'
-                    : 'Could not generate a video for this topic. Please try another one.',
+                    : 'Could not find a video for this topic. Please try another one.',
                 variant: 'destructive',
             });
             router.push('/');
@@ -258,17 +258,23 @@ function FocusSessionComponent() {
         <main className="flex flex-1 flex-col items-center justify-center p-4 md:p-6 gap-8">
             <div className="text-center">
                 <h2 className="text-3xl font-bold tracking-tight">Focusing on: {topic}</h2>
-                <p className="text-muted-foreground">Here is an AI-generated video to help you learn.</p>
+                <p className="text-muted-foreground">Here is an AI-recommended video to help you learn.</p>
             </div>
 
             <div className="w-full max-w-4xl aspect-video bg-muted rounded-lg overflow-hidden relative shadow-2xl">
                 {videoLoading ? (
                     <div className="flex flex-col items-center justify-center h-full gap-4">
                         <Loader2 className="h-12 w-12 animate-spin text-primary" />
-                        <p className="text-muted-foreground">Generating your animated video... this may take a moment.</p>
+                        <p className="text-muted-foreground">Finding the best YouTube video for you...</p>
                     </div>
                 ) : (
-                    videoUrl && <video src={videoUrl} controls autoPlay className="w-full h-full" />
+                    videoUrl && <iframe 
+                        src={videoUrl}
+                        title="YouTube video player" 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                        allowFullScreen 
+                        className="w-full h-full"
+                    />
                 )}
             </div>
 
@@ -291,7 +297,7 @@ function FocusSessionComponent() {
                 </div>
                 <div className="flex flex-col gap-4">
                      {timerState === 'idle' && (
-                        <Button size="lg" onClick={startFocus} disabled={hasCameraPermission === false}>
+                        <Button size="lg" onClick={startFocus} disabled={hasCameraPermission === false || videoLoading}>
                             <Play className="mr-2 h-5 w-5" /> Start Session
                         </Button>
                         )}

@@ -1,93 +1,53 @@
 
 'use server';
 /**
- * @fileOverview A flow to generate a short video from a text prompt using Veo.
+ * @fileOverview A flow to find a relevant educational YouTube video for a given topic.
  *
- * - generateAiVideo - A function that generates the video.
- * - GenerateAiVideoInput - The input type for the generateAiVideo function.
- * - GenerateAiVideoOutput - The return type for the generateAiVideo function.
+ * - findYoutubeVideo - A function that finds the video.
+ * - FindYoutubeVideoInput - The input type for the findYoutubeVideo function.
+ * - FindYoutubeVideoOutput - The return type for the findYoutubeVideo function.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { MediaPart } from 'genkit';
-import { googleAI } from '@genkit-ai/googleai';
 
-const GenerateAiVideoInputSchema = z.object({
-  prompt: z.string().describe('The text prompt to generate the video from.'),
+const FindYoutubeVideoInputSchema = z.object({
+  topic: z.string().describe('The educational topic to find a YouTube video for.'),
 });
-export type GenerateAiVideoInput = z.infer<typeof GenerateAiVideoInputSchema>;
+export type FindYoutubeVideoInput = z.infer<typeof FindYoutubeVideoInputSchema>;
 
-const GenerateAiVideoOutputSchema = z.object({
-  videoUrl: z.string().describe('The data URI of the generated video.'),
+const FindYoutubeVideoOutputSchema = z.object({
+  youtubeVideoId: z.string().describe('The ID of the YouTube video found.'),
 });
-export type GenerateAiVideoOutput = z.infer<typeof GenerateAiVideoOutputSchema>;
+export type FindYoutubeVideoOutput = z.infer<typeof FindYoutubeVideoOutputSchema>;
 
-export async function generateAiVideo(input: GenerateAiVideoInput): Promise<GenerateAiVideoOutput> {
-  return generateAiVideoFlow(input);
+export async function findYoutubeVideo(input: FindYoutubeVideoInput): Promise<FindYoutubeVideoOutput> {
+  return findYoutubeVideoFlow(input);
 }
 
-async function downloadVideo(video: MediaPart): Promise<string> {
-    const fetch = (await import('node-fetch')).default;
-    // Add API key before fetching the video.
-    const videoDownloadResponse = await fetch(
-      `${video.media!.url}&key=${process.env.GEMINI_API_KEY}`
-    );
-    if (
-      !videoDownloadResponse ||
-      videoDownloadResponse.status !== 200 ||
-      !videoDownloadResponse.body
-    ) {
-      throw new Error('Failed to fetch video');
-    }
-    const buffer = await videoDownloadResponse.arrayBuffer();
-    const base64 = Buffer.from(buffer).toString('base64');
-    return `data:video/mp4;base64,${base64}`;
-}
+const prompt = ai.definePrompt({
+  name: 'findYoutubeVideoPrompt',
+  input: { schema: FindYoutubeVideoInputSchema },
+  output: { schema: FindYoutubeVideoOutputSchema },
+  prompt: `You are an expert at finding educational content on YouTube. Your task is to find the best animated educational YouTube video for the given topic.
 
-const generateAiVideoFlow = ai.defineFlow(
+You must only return the video ID of the video. Do not return the full URL.
+
+For example, if the video URL is "https://www.youtube.com/watch?v=dQw4w9WgXcQ", you must only return "dQw4w9WgXcQ".
+
+Topic: {{{topic}}}
+`,
+});
+
+
+const findYoutubeVideoFlow = ai.defineFlow(
   {
-    name: 'generateAiVideoFlow',
-    inputSchema: GenerateAiVideoInputSchema,
-    outputSchema: GenerateAiVideoOutputSchema,
+    name: 'findYoutubeVideoFlow',
+    inputSchema: FindYoutubeVideoInputSchema,
+    outputSchema: FindYoutubeVideoOutputSchema,
   },
-  async ({ prompt }) => {
-    // Modify the prompt to request an animated educational video
-    const animatedPrompt = `An animated educational video explaining: ${prompt}`;
-
-    let { operation } = await ai.generate({
-        model: googleAI.model('veo-2.0-generate-001'),
-        prompt: animatedPrompt,
-        config: {
-          durationSeconds: 5,
-          aspectRatio: '16:9',
-        },
-      });
-  
-      if (!operation) {
-        throw new Error('Expected the model to return an operation');
-      }
-  
-      // Wait until the operation completes. Note that this may take some time, maybe even up to a minute.
-      while (!operation.done) {
-        operation = await ai.checkOperation(operation);
-        // Sleep for 5 seconds before checking again.
-        await new Promise((resolve) => setTimeout(resolve, 5000));
-      }
-  
-      if (operation.error) {
-        throw new Error('failed to generate video: ' + operation.error.message);
-      }
-  
-      const video = operation.output?.message?.content.find((p) => !!p.media);
-      if (!video) {
-        throw new Error('Failed to find the generated video');
-      }
-
-      const videoDataUri = await downloadVideo(video);
-      
-      return {
-        videoUrl: videoDataUri,
-      };
+  async ({ topic }) => {
+    const { output } = await prompt({ topic });
+    return output!;
   }
 );
