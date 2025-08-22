@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Video, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { generateAiVideo } from '@/ai/flows/ai-video-generation';
+import { generateAiVideo } from '@/ai/flows/ai-animated-video-generation';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 
 export function VideoGenerator() {
@@ -67,7 +67,7 @@ export function VideoGenerator() {
       <CardContent className="space-y-4">
         <div className="space-y-2">
           <Input
-            placeholder="e.g., Teach me calculus in 30 seconds"
+            placeholder="e.g., A majestic dragon soaring over a mystical forest"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             disabled={loading}

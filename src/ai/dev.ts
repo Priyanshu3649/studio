@@ -10,3 +10,4 @@ import '@/ai/flows/offline-note-summarization.ts';
 import '@/ai/flows/ai-video-generation.ts';
 import '@/ai/flows/psychological-assessment.ts';
 import '@/ai/flows/attention-detection.ts';
+import '@/ai/flows/ai-animated-video-generation.ts';
