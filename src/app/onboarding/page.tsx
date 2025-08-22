@@ -81,8 +81,8 @@ export default function OnboardingPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4 sm:p-6 lg:p-8">
       <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[550px]">
-        <div className="flex flex-col space-y-2 text-center mb-4">
-          <div className="flex items-center justify-center gap-2 mb-2">
+        <div className="mb-4 flex flex-col space-y-2 text-center">
+          <div className="mb-2 flex items-center justify-center gap-2">
             <Logo />
             <h1 className="text-2xl font-semibold tracking-tight">
               FocusFlow
@@ -107,9 +107,9 @@ export default function OnboardingPage() {
                   About You
                 </h3>
                 <div className="space-y-2">
-                  <Label htmlFor="signup-age">Age</Label>
+                  <Label htmlFor="age">Age</Label>
                   <Input
-                    id="signup-age"
+                    id="age"
                     type="number"
                     placeholder="18"
                     value={age}
@@ -182,7 +182,7 @@ export default function OnboardingPage() {
                 <h3 className="text-sm font-medium text-muted-foreground">
                   Learning Preferences
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="learningStyle">
                       Preferred Learning Style
