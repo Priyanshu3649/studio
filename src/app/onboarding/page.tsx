@@ -101,7 +101,6 @@ export default function OnboardingPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              {/* Section 1: Basic Info */}
               <div className="space-y-4">
                 <h3 className="text-sm font-medium text-muted-foreground">
                   About You
@@ -121,7 +120,6 @@ export default function OnboardingPage() {
 
               <Separator />
 
-              {/* Section 2: Education Details */}
               <div className="space-y-4">
                 <h3 className="text-sm font-medium text-muted-foreground">
                   Education Details
@@ -177,7 +175,6 @@ export default function OnboardingPage() {
 
               <Separator />
 
-              {/* Section 3: Learning Style & Preferences */}
               <div className="space-y-4">
                 <h3 className="text-sm font-medium text-muted-foreground">
                   Learning Preferences
@@ -220,7 +217,7 @@ export default function OnboardingPage() {
                     >
                       <SelectTrigger id="studyEnvironment">
                         <SelectValue placeholder="Select an environment" />
-                      </Trigger>
+                      </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="quiet">A quiet place</SelectItem>
                         <SelectItem value="music">
@@ -265,7 +262,6 @@ export default function OnboardingPage() {
 
               <Separator />
 
-              {/* Section 4: Goals and Interests */}
               <div className="space-y-4">
                 <h3 className="text-sm font-medium text-muted-foreground">
                   Goals & Interests
