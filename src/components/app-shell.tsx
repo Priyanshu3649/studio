@@ -21,7 +21,6 @@ import {
   BarChart,
   Settings,
   Briefcase,
-  Network,
 } from 'lucide-react';
 import { Logo } from './logo';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
@@ -62,11 +61,6 @@ const menuItems = [
     label: 'Settings',
     icon: Settings,
   },
-  {
-    href: '/architecture',
-    label: 'Architecture',
-    icon: Network,
-  },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -81,7 +75,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       } else {
         // Redirect if on a protected page and not logged in
         if (pathname !== '/login' && pathname !== '/onboarding' && pathname !== '/assessment') {
-           // router.push('/login');
+           router.push('/login');
         }
       }
     });

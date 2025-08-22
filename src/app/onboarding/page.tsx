@@ -47,9 +47,6 @@ export default function OnboardingPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // In a real app, you'd save this to a database (e.g., Firestore)
-    // For now, we'll pass it to the next page via local storage
-    // as a simple way to transfer data client-side.
     try {
         const onboardingData = {
             age,
@@ -67,15 +64,15 @@ export default function OnboardingPage() {
         localStorage.setItem('onboardingData', JSON.stringify(onboardingData));
 
         toast({
-            title: "Profile Complete!",
-            description: "Now for a quick assessment to personalize your learning style.",
+            title: "Assessment Submitted!",
+            description: "Analyzing your results to determine your learning style.",
         });
 
         router.push('/assessment');
     } catch (error) {
         toast({
             title: "Something went wrong",
-            description: "Could not save your profile. Please try again.",
+            description: "Could not save your assessment. Please try again.",
             variant: "destructive",
         });
         console.error(error);
@@ -92,15 +89,15 @@ export default function OnboardingPage() {
             <h1 className="text-2xl font-semibold tracking-tight">FocusFlow</h1>
           </div>
           <p className="text-sm text-muted-foreground">
-            Just one more step! Tell us about yourself to personalize your experience.
+            Answer these questions to help us understand how you learn best.
           </p>
         </div>
         <form onSubmit={handleSubmit}>
             <Card>
             <CardHeader>
-                <CardTitle>Complete Your Profile</CardTitle>
+                <CardTitle>Psychological Assessment</CardTitle>
                 <CardDescription>
-                This helps us tailor the experience just for you.
+                Your responses help our AI tailor the experience just for you.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -260,7 +257,7 @@ export default function OnboardingPage() {
             </CardContent>
             <CardFooter>
                 <Button type="submit" className="w-full">
-                Continue to Assessment <ChevronRight className="ml-2 h-4 w-4" />
+                Submit & See My Learning Style <ChevronRight className="ml-2 h-4 w-4" />
                 </Button>
             </CardFooter>
             </Card>
