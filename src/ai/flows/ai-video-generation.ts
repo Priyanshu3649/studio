@@ -31,7 +31,7 @@ const prompt = ai.definePrompt({
   output: { schema: FindYoutubeVideoOutputSchema },
   prompt: `You are an expert at finding educational content on YouTube. Your task is to find the best animated educational YouTube video for the given topic.
 
-You must only return the video ID of the video. Do not return the full URL.
+You must only return the video ID of the video. Do not return the full URL. Prioritize videos that are licensed under Creative Commons or are otherwise known to be embeddable on other websites.
 
 For example, if the video URL is "https://www.youtube.com/watch?v=dQw4w9WgXcQ", you must only return "dQw4w9WgXcQ".
 
