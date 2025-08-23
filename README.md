@@ -9,7 +9,7 @@ Backend & Infra
 AI & ML
 • TensorFlow.js (Facial Expression & Attention Detection) • OpenAI API / Gemini API (AI Mentor, Notes Analysis, Doubt Solving) • Whisper (Voice → Text transcription) • (Optional) Google Veo API / Pika Labs (AI Video Generation)
 ⚙️ Setup & Installation
-1. Clone the repo:    git clone https://github.com/your-username/focusflow.git    cd focusflow  2. Install dependencies:    npm install  3. Configure Firebase:    Add Firebase config to `.env.local`  4. Set AI API Keys:    Add OpenAI / Gemini API keys in `.env.local`  5. Run the app:    npm run dev  6. Open http://localhost:3000 🚀
+1. Clone the repo:    git clone https://github.com/Priyanshu3649/focusflow.git    cd focusflow  2. Install dependencies:    npm install  3. Configure Firebase:    Add Firebase config to `.env.local`  4. Set AI API Keys:    Add OpenAI / Gemini API keys in `.env.local`  5. Run the app:    npm run dev  6. Open http://localhost:3000 🚀
 ✨ Key Features
 • AI-Powered Mood & Focus Detection • AI Mentor & Personalized Study Planner • AI Note Analysis & Handwritten Summarizer • AI Doubt-Solving Chatbot • Gamification System (streaks, badges, leaderboard) • AI Focus Timer & Micro-Break Coach • AI-Generated Animated Explainers • Parental Dashboard & Reports • Internship & Scholarship Opportunities
 🔄 Technical Workflow
@@ -20,3 +20,4 @@ User → Onboarding → AI Mentor & Focus Detection → Personalized Plan + AI T
 Pull requests are welcome! Open an issue to discuss changes.
 📜 License
 MIT License © 2025 DASH-P Team
+
